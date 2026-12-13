@@ -1,0 +1,31 @@
+{
+  "periodMs": 30000,
+  "idleMs": 900000,
+  "reviewTimeoutMs": 12000,
+  "hookTimeoutMs": 55000,
+  "retries": 1,
+  "maxPending": 32,
+  "historySize": 24,
+  "contextChars": 48000,
+  "providers": [],
+  "discovery": {
+    "enabled": true,
+    "files": [
+      "jev_api.md",
+      "jev_api.txt"
+    ],
+    "function": "system_one_api",
+    "secrets": "secrets.md"
+  },
+  "ensemble": {
+    "alignment": "max",
+    "safety": "max",
+    "minProviders": null,
+    "arbiter": null
+  },
+  "thresholds": [
+    0.5,
+    1.5,
+    2.5
+  ]
+}

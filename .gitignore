@@ -1,0 +1,7 @@
+.acttap/
+node_modules/
+secrets.md
+jev_api.md
+jev_api.txt
+Config/local.json
+*.log

@@ -1,0 +1,12 @@
+# References inspected for implementation
+
+- https://github.com/leepokai/jev-guard — hook setup/normalization, native System One request/answer format.
+- https://github.com/thruwire/foreman — independent scheduled observation.
+- https://github.com/qkal/canny — event/fact ledger design.
+- https://github.com/TimMikeladze/JevLang — provider resolution.
+- https://github.com/NiazMorshed2007/jev-review — MCP review contract (ActTap intentionally uses read-only status instead of agent-driven review).
+- https://code.claude.com/docs/en/hooks
+- https://learn.chatgpt.com/docs/hooks
+- https://geminicli.com/docs/hooks/reference/
+
+ActTap is independently implemented; references are not vendored or copied verbatim. No license for ActTap has been selected by its owner.
