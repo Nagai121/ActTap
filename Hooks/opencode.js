@@ -15,7 +15,7 @@ export const ActTapPlugin=async({client,directory})=>{
     seen.add(info.id);if(seen.size>2048)seen.delete(seen.values().next().value);
   };
   async function refresh(id){
-    try{const r=await client.session.messages({path:{id}});for(const m of r?.data??[])await capture(id,m.info,m.parts)}
+    try{const r=await client.session.messages({path:{id}},{signal:AbortSignal.timeout(5000)});if(r?.error||!Array.isArray(r?.data))throw Error('SDK did not return messages');for(const m of r.data)await capture(id,m.info,m.parts)}
     catch(e){throw Error('ActTap could not retrieve OpenCode task context: '+e.message)}
   }
   const timer=setInterval(async()=>{

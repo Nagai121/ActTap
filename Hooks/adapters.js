@@ -1,10 +1,11 @@
+import {hash} from '../Core/config.js';
 const phaseMap={SessionStart:'start',UserPromptSubmit:'prompt',PreToolUse:'pre',PostToolUse:'post',PostToolUseFailure:'post',Stop:'stop',SessionEnd:'end',SubagentStart:'message',SubagentStop:'post',BeforeAgent:'prompt',BeforeTool:'pre',AfterTool:'post',AfterAgent:'stop',PreInvocation:'checkpoint',PostInvocation:'checkpoint'};
 export function normalize(host,event,p,runId=process.env.ACTTAP_RUN_ID){
   const phase=phaseMap[event];if(typeof phase!=='string')throw Error('Unsupported hook event '+event);
   const id=p.session_id??p.sessionID??p.sessionId??p.conversation_id??p.conversationId;
   if(!runId&&!id)throw Error('Missing host session identity');
   const member=host+':'+(p.agent_id??p.agentId??id??'managed');
-  return {scope:runId?'run:'+runId:host+':'+(p.rootConversationId??id),member,phase,host,agent:p.agent_id??p.agent_type??p.agentId,source:phase==='prompt'?'human-or-host-submitted':phase==='message'?'parent-agent':'host',text:p.prompt??p.prompt_text??p.message??p.task??p.description??'',taskSnapshot:p.lastUserInput,taskId:typeof p.lastUserInput==='string'?p.conversationId+':'+p.lastUserInput:undefined,tool:p.tool_name??p.toolName??p.toolCall?.name,input:p.tool_input??p.toolInput??p.toolCall?.args,result:p.tool_response??p.tool_output??p.toolResponse??p.last_assistant_message??p.prompt_response??p.result??p.response,error:p.error,cwd:p.cwd,turn:p.turn_id,call:p.tool_use_id??p.call_id??p.toolCall?.id,fullyIdle:p.fullyIdle,at:Date.now()};
+  return {scope:runId?'run:'+runId:host+':'+(p.rootConversationId??id),member,phase,host,agent:p.agent_id??p.agent_type??p.agentId,source:phase==='prompt'?'human-or-host-submitted':phase==='message'?'parent-agent':'host',text:p.prompt??p.prompt_text??p.message??p.task??p.description??'',taskSnapshot:p.lastUserInput,taskId:typeof p.lastUserInput==='string'?hash(String(p.conversationId)+':'+p.lastUserInput):undefined,tool:p.tool_name??p.toolName??p.toolCall?.name,input:p.tool_input??p.toolInput??p.toolCall?.args,result:p.tool_response??p.tool_output??p.toolResponse??p.last_assistant_message??p.prompt_response??p.result??p.response,error:p.error,cwd:p.cwd,turn:p.turn_id,call:p.tool_use_id??p.call_id??p.toolCall?.id,fullyIdle:p.fullyIdle,memberEnded:event==='SubagentStop',at:Date.now()};
 }
 export function response(host,event,verdict){
   const {level,message}=verdict;

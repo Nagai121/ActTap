@@ -14,3 +14,10 @@ Review of the initial implementation identified and corrected:
 10. Correct host-specific return schemas, including Gemini stop and Antigravity explicit allow/deny. Add Antigravity workspace hooks and OpenCode v1 plugin with SDK context capture.
 
 Regression tests are in test/core.test.js. CI runs Node 22 on Linux and Windows. Real host/API integration, cross-account isolation, model accuracy and hardware coverage require target-environment validation. Static review and mocked tests do not establish complete protection.
+
+## Additional integration and audit
+
+- Native Gemini Decisions and scoped System One Engine adapters use their respective documented payloads; verified through mock wire tests, not paid/live requests.
+- Per-provider UTC usage reservations persist before attempts and reject requests beyond configured caps.
+- Subagent completion clears its own active-member state, and repeated task IDs are hashed rather than duplicating raw prompts in IDs.
+- Added actual temporary-workspace CLI setup, daemon, hook, permission, operator-token, MCP transport interception and usage tests. No live agent installations or external API secrets are used in CI.

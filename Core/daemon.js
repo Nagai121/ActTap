@@ -5,6 +5,8 @@ import {timingSafeEqual,randomBytes} from 'node:crypto';
 import {data,atomic,hash,installation,settings,questions,readJSON} from './config.js';
 import {discover} from '../SystemOne/Discovery/discover.js';
 import {review} from '../SystemOne/Ensemble/combine.js';
+import {callProvider} from '../SystemOne/Providers/api.js';
+import {Usage} from '../SystemOne/Providers/usage.js';
 import {observations} from './observation.js';
 import {Monitor} from './monitor.js';
 export const endpointPath=path.join(data,'endpoint.json');
@@ -27,7 +29,8 @@ export async function serve(){
   let timer,server;
   const cleanup=()=>{clearInterval(timer);try{fs.unlinkSync(endpointPath)}catch{}try{fs.unlinkSync(lock)}catch{}};
   try{
-    const m=new Monitor({dir,config:c,review:s=>review(providers,s,q,c),observe:()=>observations(i.project),notify:message=>{console.error(message);fs.appendFileSync(path.join(data,'alerts.log'),new Date().toISOString()+' '+message+'\n',{mode:0o600})}});
+    const usage=new Usage(path.join(data,'usage.json'));
+    const m=new Monitor({dir,config:c,review:s=>review(providers,s,q,c,(p,state,qs,cfg)=>callProvider(p,state,qs,cfg,fetch,(p,bytes)=>usage.reserve(p,bytes))),observe:()=>observations(i.project),notify:message=>{console.error(message);fs.appendFileSync(path.join(data,'alerts.log'),new Date().toISOString()+' '+message+'\n',{mode:0o600})}});
     server=http.createServer(async(req,res)=>{
       const send=(code,b)=>{res.writeHead(code,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(b))};
       try{
@@ -40,6 +43,7 @@ export async function serve(){
         const body=JSON.parse(Buffer.concat(parts).toString()||'{}');
         if(route==='/event')return send(200,await m.event(body));
         if(route==='/status'){if(body.scope!==undefined&&(typeof body.scope!=='string'||!body.scope))return send(400,{error:'invalid scope'});return send(200,m.status(body.scope))}
+        if(route==='/usage')return send(200,usage.status());
         if(route==='/release'){if(typeof body.scope!=='string'||!body.scope)return send(400,{error:'scope required'});return send(200,await m.authorizeRelease(body.scope))}
         return send(404,{error:'route'});
       }catch{if(!res.headersSent)send(503,{error:'audit unavailable'});else res.end()}

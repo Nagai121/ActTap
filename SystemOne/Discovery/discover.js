@@ -35,8 +35,9 @@ export function discover(config,project){
     ids.add(p.id);
     const weight=p.weight??1;
     if(!Number.isFinite(weight)||weight<=0)throw Error('Invalid provider weight');
-    const key=p.keyEnv?process.env[p.keyEnv]:p.secret?secrets[p.secret]:undefined;
-    if((p.keyEnv||p.secret)&&!key&&!p.optionalKey)throw Error('Missing credential for '+p.id);
+    for(const limit of ['dailyRequests','dailyInputBytes'])if(p[limit]!==undefined&&(!Number.isSafeInteger(p[limit])||p[limit]<1))throw Error('Invalid '+limit+' for '+p.id);
+    const key=p.keyEnv?process.env[p.keyEnv]:p.secret?secrets[p.secret]:p.kind==='gemini'?process.env.GEMINI_API_KEY:p.kind==='sysone-engine'?process.env.SYSONE_TOKEN:undefined;
+    if((p.keyEnv||p.secret||['gemini','sysone-engine'].includes(p.kind))&&!key&&!p.optionalKey)throw Error('Missing credential for '+p.id);
     return {...p,weight,key,baseDir:p.baseDir??root};
   });
 }

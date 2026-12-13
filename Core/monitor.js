@@ -43,6 +43,7 @@ export class Monitor{
       else if(e.fullyIdle!==false){s.members[member]=false;for(const [k,v] of Object.entries(s.inFlight))if(v.member===member)delete s.inFlight[k]}
     }
     if(e.phase==='post')delete s.inFlight[key([member,e.call??e.fingerprint].join(':'))];
+    if(e.memberEnded){s.members[member]=false;for(const [k,v] of Object.entries(s.inFlight))if(v.member===member)delete s.inFlight[k]}
     s.active=Object.values(s.members).some(Boolean);
     const remember=(source,text,id)=>{
       if(!text)return;

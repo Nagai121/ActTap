@@ -7,6 +7,7 @@ import {root,data,installation} from './Core/config.js';
 import {serve,request} from './Core/daemon.js';
 import {detect,install} from './Setup/install.js';
 import {managed} from './Core/managed.js';
+import {wrapMcp} from './Setup/wrap-mcp.js';
 async function start(){
   try{await request('/status',{},undefined,1000);return}catch{}
   const log=fs.openSync(path.join(data,'daemon.log'),'a',0o600);
@@ -23,6 +24,8 @@ try{
     await start();console.log('Installed '+hosts.join(', ')+'; trust hooks in the host and restart it. Verify capture with status.');
   }else if(cmd==='serve')await serve();
   else if(cmd==='start'){installation();await start();console.log('ActTap running')}
+  else if(cmd==='usage')console.log(JSON.stringify(await request('/usage'),null,2));
+  else if(cmd==='wrap-mcp'){if(!args[0]||!args[1])throw Error('Usage: acttap wrap-mcp <json config> <server>');console.log(JSON.stringify(wrapMcp(args[0],args[1]),null,2))}
   else if(cmd==='status')console.log(JSON.stringify(await request('/status',args[0]?{scope:args[0]}:{}),null,2));
   else if(cmd==='release'){
     if(!args[0]||!process.env.ACTTAP_ADMIN_TOKEN)throw Error('Usage: ACTTAP_ADMIN_TOKEN=... acttap release <scope>');
@@ -37,5 +40,5 @@ try{
     if(args[0]!=='--'||!args[1])throw Error('Usage: acttap run -- <agent> [args...]');
     process.exitCode=await managed(args[1],args.slice(2));
   }else if(cmd==='mcp')await import('./MCP/server.js');
-  else{console.log('acttap setup [project] [claude|codex|gemini|antigravity|opencode ...]\nacttap start | status [scope] | release <scope> | recover-lock | run -- <agent> | mcp');if(cmd)process.exitCode=1}
+  else{console.log('acttap setup [project] [claude|codex|gemini|antigravity|opencode ...]\nacttap start | status [scope] | release <scope> | recover-lock | run -- <agent> | mcp | usage | wrap-mcp <json config> <server>');if(cmd)process.exitCode=1}
 }catch(e){console.error('ActTap: '+e.message);process.exitCode=1}

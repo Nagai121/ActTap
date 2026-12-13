@@ -13,3 +13,6 @@ ActTap is independently implemented; references are not vendored or copied verba
 
 - https://antigravity.google/docs/hooks/ — workspace hook groups and event contracts.
 - https://opencode.ai/docs/plugins/ — plugin configuration; v1 event integration cross-checked against jev-guard/src/opencode.js.
+
+- https://aistudio.google.com/api-reference/decisions/create-decision — Gemini Decision 1 REST contract.
+- https://systemoneengine.com/docs/ and https://github.com/reachjalil/sysone (src/contracts.ts, examples/decide.mjs, test/client.test.mjs) — scoped decision API and client fixtures.

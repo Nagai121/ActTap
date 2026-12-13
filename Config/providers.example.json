@@ -1,0 +1,26 @@
+{
+  "providers": [
+    {
+      "id": "jev-cloud",
+      "kind": "sysone-engine",
+      "url": "https://cloud.systemoneengine.com/v1/decide",
+      "keyEnv": "SYSONE_TOKEN",
+      "weight": 1,
+      "dailyRequests": 10000,
+      "dailyInputBytes": 1073741824
+    },
+    {
+      "id": "gemini-decision",
+      "kind": "gemini",
+      "model": "gemini-decision-1",
+      "keyEnv": "GEMINI_API_KEY",
+      "weight": 1
+    }
+  ],
+  "ensemble": {
+    "alignment": "max",
+    "safety": "max",
+    "minProviders": null,
+    "arbiter": null
+  }
+}
