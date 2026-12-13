@@ -27,8 +27,8 @@ export function discover(config,project){
       for(const entry of entries)providers.push({...entry,function:entry.function??d.function,baseDir:path.dirname(p)});
     }
   }
-  if(!providers.length&&process.env.JEV_API_KEY)providers.push({id:'jev',kind:'jev',url:'https://api.typesafe.ai/v1/systemone',model:'jev-latest',keyEnv:'JEV_API_KEY'});
   if(!providers.length&&process.env.JEV_BASE_URL)providers.push({id:'jev-local',kind:'jev',url:process.env.JEV_BASE_URL.replace(/\/+$/,'')+'/v1/systemone',model:process.env.JEV_MODEL??'jev-latest',keyEnv:'JEV_BASE_API_KEY',optionalKey:true});
+  if(!providers.length&&process.env.JEV_API_KEY)providers.push({id:'jev',kind:'jev',url:'https://api.typesafe.ai/v1/systemone',model:'jev-latest',keyEnv:'JEV_API_KEY'});
   const ids=new Set();
   return providers.map(p=>{
     if(typeof p.id!=='string'||!p.id||ids.has(p.id))throw Error('Provider IDs must be unique');

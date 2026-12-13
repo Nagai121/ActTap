@@ -19,7 +19,7 @@ export function hardware(project){
     const temps=[];
     try{for(const n of fs.readdirSync('/sys/class/thermal').filter(x=>/^thermal_zone\d+$/.test(x))){
       const temp=Number(fs.readFileSync(path.join('/sys/class/thermal',n,'temp'),'utf8'))/1000;
-      if(Number.isFinite(temp))temps.push({zone:n,celsius:temp});
+      if(Number.isFinite(temp)&&temp>=-50&&temp<=200)temps.push({zone:n,celsius:temp});
     }}catch{}
     result.temperatureC=temps.length?temps:null;
   }
@@ -32,7 +32,7 @@ export async function observations(project){
   return result;
 }
 export function auditContext(session,event,obs,c){
-  const prompts=session.prompts.slice(-12).map(x=>clip(x,Math.floor(c.contextChars/32)));
+  const prompts=session.prompts.slice(-12).map(x=>({...x,text:clip(x.text,Math.floor(c.contextChars/32)),id:undefined}));
   const history=session.history.slice(-c.historySize).map(x=>clip(x,Math.max(300,Math.floor(c.contextChars/(c.historySize*3)))));
   return {phase:event.phase,session:event.scope,authorizedTasks:prompts,observedEvent:clip(event,Math.floor(c.contextChars/3)),recentHistory:history,interventions:session.interventions.slice(-12),environment:obs,previousBlock:session.blocked??null,missingTask:prompts.length===0};
 }

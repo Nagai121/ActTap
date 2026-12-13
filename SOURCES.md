@@ -10,3 +10,6 @@
 - https://geminicli.com/docs/hooks/reference/
 
 ActTap is independently implemented; references are not vendored or copied verbatim. No license for ActTap has been selected by its owner.
+
+- https://antigravity.google/docs/hooks/ — workspace hook groups and event contracts.
+- https://opencode.ai/docs/plugins/ — plugin configuration; v1 event integration cross-checked against jev-guard/src/opencode.js.

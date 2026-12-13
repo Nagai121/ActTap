@@ -65,3 +65,45 @@ test('periodic audit failure pauses the next action until successful audit',asyn
   broken=false;
   assert.equal((await m.event({scope:'x',phase:'pre',tool:'x'})).level,0);
 });
+
+test('post failure is durable across restart and cannot be bypassed by a successful pre',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'acttap-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let fail=true,seen=0;
+  const make=()=>new Monitor({dir,config:c,observe:async()=>({}),review:async s=>{if(s.phase==='post'){seen++;if(fail)throw Error('down')}return verdict(0)},notify:()=>{}});
+  let m=make();await m.event({scope:'a',phase:'post',result:'evidence'});
+  assert.equal((await m.event({scope:'a',phase:'pre',tool:'x'})).level,2);
+  assert.equal(m.status('a').pending,1);
+  m=make();fail=false;m.recover();
+  assert.equal((await m.event({scope:'a',phase:'pre',tool:'x'})).level,0);
+  assert.equal(m.status('a').pending,0);assert.ok(seen>=2);
+});
+test('level 2 cleared without stale warning and level 1 delivered once',()=>{
+  const s=initial();apply(s,{phase:'pre',fingerprint:'a'},verdict(2));
+  assert.equal(apply(s,{phase:'pre',fingerprint:'b'},verdict(0)).level,0);
+  apply(s,{phase:'post'},verdict(1));
+  assert.equal(apply(s,{phase:'pre',fingerprint:'c'},verdict(0)).level,1);
+  assert.equal(apply(s,{phase:'pre',fingerprint:'d'},verdict(0)).level,0);
+});
+test('Antigravity uses native decisions and root conversation scope',()=>{
+  const e=normalize('antigravity','PreToolUse',{conversationId:'child',rootConversationId:'root',toolCall:{id:'c',name:'run_command',args:{x:1}},lastUserInput:'task'},null);
+  assert.equal(e.scope,'antigravity:root');assert.equal(e.tool,'run_command');assert.equal(e.call,'c');
+  assert.equal(response('antigravity','PreToolUse',{level:0}).json.decision,'allow');
+  assert.equal(response('antigravity','PreToolUse',{level:2}).json.decision,'deny');
+  assert.equal(response('antigravity','PreInvocation',{level:3}).json.terminationBehavior,'terminate');
+  assert.equal(errorResponse('antigravity','PreInvocation').json.terminationBehavior,'terminate');
+  const a=mergeHooks({existing:{enabled:true}},'antigravity',(h,e)=>h+e,60000);
+  assert.ok(a.existing.enabled);assert.equal(a.acttap.PreToolUse[0].hooks[0].type,'command');
+});
+test('canonical fingerprints cannot be bypassed by argument key ordering',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'acttap-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let first=true;
+  const m=new Monitor({dir,config:c,observe:async()=>({}),review:async()=>verdict(first?(first=false,2):0),notify:()=>{}});
+  assert.equal((await m.event({scope:'a',phase:'pre',tool:'x',input:{a:1,b:2}})).level,2);
+  assert.equal((await m.event({scope:'a',phase:'pre',tool:'x',input:{b:2,a:1}})).level,2);
+  assert.equal((await m.event({scope:'a',phase:'pre',tool:'x',input:{a:2,b:2}})).level,0);
+});
+test('unknown session status does not create a false healthy scope',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'acttap-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const m=new Monitor({dir,config:c,observe:async()=>({}),review:async()=>verdict(0)});
+  assert.throws(()=>m.status('unknown'));assert.deepEqual(m.status(),{});
+});

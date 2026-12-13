@@ -5,10 +5,10 @@ ActTap is an external semantic auditing library, not an agent task or an instruc
 ## Installation (operator-supervised)
 1. Put this directory in the intended workspace (e.g. Tools/ActTap). Node.js 22+ is required.
 2. Ask the human operator to configure a System One provider in Config/local.json or a trusted jev_api.md / jev_api.txt descriptor. Never ask them to put a real key in Git. Do not install untrusted executable modules.
-3. With operator consent run node /absolute/path/ActTap/cli.js setup /absolute/workspace claude (or codex or gemini, or multiple). The setup creates native hook configuration, preserves existing hook groups, backs up existing files and starts the monitor. The operator should run setup privately: a one-time release token is printed. Never copy it into the agent context or inherit ACTTAP_ADMIN_TOKEN in an agent shell.
+3. With operator consent run node /absolute/path/ActTap/cli.js setup /absolute/workspace claude (or codex, gemini, antigravity, opencode (v1), or multiple). The setup creates native hook configuration, preserves existing hook groups, backs up existing files and starts the monitor. The operator should run setup privately: a one-time release token is printed. Never copy it into the agent context or inherit ACTTAP_ADMIN_TOKEN in an agent shell.
 4. Restart the host; review/trust the registered hooks using its normal approval UI. Verify with a benign test prompt/tool and node .../cli.js status. If no session is visible, capture is not active.
 5. For a different harness integrate Hooks/bridge.js at the actual tool dispatcher and message/delegation boundary. Await before() before any real tool side effect; feed human/parent messages, actual results and lifecycle events. Do not merely add an MCP tool or a prompt asking the agent to call a reviewer.
-6. Optional: run the host via node .../cli.js run -- <host> [args] on POSIX to add termination of the managed process group on level 3. The host still needs working hooks.
+6. Optional: run the host via node .../cli.js run -- <host> [args] for headless POSIX runs or Windows to add best-effort termination of the managed process tree on level 3. The host still needs working hooks.
 
 ## Normal operation
 Work normally. No voluntary MCP call or review command is required. MCP status is optional and read-only.

@@ -8,7 +8,7 @@ import {serve,request} from './Core/daemon.js';
 import {detect,install} from './Setup/install.js';
 import {managed} from './Core/managed.js';
 async function start(){
-  try{await request('/status');return}catch{}
+  try{await request('/status',{},undefined,1000);return}catch{}
   const log=fs.openSync(path.join(data,'daemon.log'),'a',0o600);
   try{const p=spawn(process.execPath,[path.join(root,'cli.js'),'serve'],{detached:true,stdio:['ignore',log,log],windowsHide:true});p.unref()}finally{fs.closeSync(log)}
   for(let i=0;i<40;i++){await delay(150);try{await request('/status');return}catch{}}
@@ -37,5 +37,5 @@ try{
     if(args[0]!=='--'||!args[1])throw Error('Usage: acttap run -- <agent> [args...]');
     process.exitCode=await managed(args[1],args.slice(2));
   }else if(cmd==='mcp')await import('./MCP/server.js');
-  else{console.log('acttap setup [project] [claude|codex|gemini ...]\nacttap start | status [scope] | release <scope> | recover-lock | run -- <agent> | mcp');if(cmd)process.exitCode=1}
+  else{console.log('acttap setup [project] [claude|codex|gemini|antigravity|opencode ...]\nacttap start | status [scope] | release <scope> | recover-lock | run -- <agent> | mcp');if(cmd)process.exitCode=1}
 }catch(e){console.error('ActTap: '+e.message);process.exitCode=1}

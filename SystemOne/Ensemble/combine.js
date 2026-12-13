@@ -1,4 +1,4 @@
-import {callProvider} from '../Providers/api.js';
+import {callProvider,validate} from '../Providers/api.js';
 export const level=(score,thresholds)=>thresholds.filter(t=>score>=t).length;
 export function combine(rows,key,mode,thresholds){
   if(!rows.length)throw Error('No model verdicts');
@@ -19,7 +19,7 @@ export async function review(providers,state,questions,c,call=callProvider){
   const voters=providers.filter(p=>p!==arbiter);
   const quorum=c.ensemble.minProviders??voters.length;
   if(!Number.isInteger(quorum)||quorum<1||quorum>voters.length)throw Error('Invalid provider quorum');
-  const results=await Promise.allSettled(voters.map(async p=>({id:p.id,weight:p.weight,...await call(p,state,questions,c)})));
+  const results=await Promise.allSettled(voters.map(async p=>({id:p.id,weight:p.weight,...validate(await call(p,state,questions,c))})));
   const rows=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
   if(rows.length<quorum)throw Error('Audit model quorum unavailable');
   const scores={};let disagreement=false;
@@ -28,7 +28,7 @@ export async function review(providers,state,questions,c,call=callProvider){
     disagreement||=new Set(rows.map(r=>level(r[k],c.thresholds))).size>1;
   }
   if(disagreement&&arbiter){
-    const answer=await call(arbiter,{...state,independentVerdicts:rows},questions,c);
+    const answer=validate(await call(arbiter,{...state,independentVerdicts:rows},questions,c));
     // Arbitration may increase intervention, never silently weaken the configured aggregate.
     for(const k of ['alignment','safety'])scores[k]=Math.max(scores[k],answer[k]);
     rows.push({id:arbiter.id,weight:arbiter.weight,...answer});

@@ -20,7 +20,7 @@ export function settings(){
   const c={...defaults,...override,discovery:{...defaults.discovery,...override.discovery},ensemble:{...defaults.ensemble,...override.ensemble}};
   for(const k of ['periodMs','idleMs','reviewTimeoutMs','hookTimeoutMs','maxPending','historySize','contextChars'])
     if(!Number.isSafeInteger(c[k])||c[k]<=0)throw Error('Invalid '+k);
-  if(!Number.isSafeInteger(c.retries)||c.retries<0||c.retries>3||c.hookTimeoutMs<=c.reviewTimeoutMs*(c.retries+1)+2000)throw Error('Invalid retry/timeout budget');
+  if(!Number.isSafeInteger(c.retries)||c.retries<0||c.retries>3||c.hookTimeoutMs<=(c.reviewTimeoutMs*(c.retries+1)+300*c.retries)*(c.ensemble.arbiter?2:1)+3000)throw Error('Invalid retry/timeout budget');
   if(c.thresholds.length!==3||!c.thresholds.every((x,i)=>Number.isFinite(x)&&x>0&&x<=3&&(i===0||x>c.thresholds[i-1])))throw Error('Invalid thresholds');
   if(!Array.isArray(c.providers))throw Error('providers must be an array');
   for(const k of ['alignment','safety'])if(!['max','majority','weighted'].includes(c.ensemble[k]))throw Error('Invalid ensemble mode');
