@@ -4,7 +4,11 @@ A drop-in semantic auditor for AI agents. Independent capture and intervention i
 
 ## Quick start
 
-Node.js 22+. No npm dependencies. Copy/clone the folder into a workspace. Run this command to create local configuration and credential templates (or run setup directly to generate them):
+Node.js 22+. No npm dependencies. Copy/clone the folder into a workspace.
+
+**Windows:** double-click Setup.cmd at the ActTap root. Confirm the proposed workspace (the parent of Tools when installed as Tools/ActTap, otherwise the direct parent), select or confirm the detected hosts, then approve installation. If keys are missing, the wizard creates the templates, opens secrets.md in Notepad, and retries the same setup when you save and press Enter. Existing keys and settings are preserved. Save the one-time operator token privately. Host restart and hook trust/approval remain host-controlled. The wizard installs native monitoring hooks; optional stdio MCP wrapping remains a separate operator action.
+
+**CLI:** Run this command to create local configuration and credential templates (or run setup directly to generate them):
 
     node ActTap/cli.js init
 

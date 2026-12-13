@@ -27,3 +27,9 @@ Regression tests are in test/core.test.js. CI runs Node 22 on Linux and Windows.
 - init and setup create gitignored local templates with exclusive file creation; existing files are preserved.
 - Empty auto-provider credential fields do not block other configured models; explicit enabled:true retains strict credential validation. No hooks are installed on first setup without an active provider.
 - Added fresh-install, repeat-init, partial credential, multi-provider and strict missing-credential regression tests. No external API calls are required.
+
+## Windows setup launcher
+
+- Setup.cmd checks Node.js availability, changes to the actual script directory and propagates the setup exit code while keeping the result visible.
+- The wizard confirms target workspace and host selection, invokes the existing CLI without shell interpolation, opens the generated secrets file only when setup reports no provider, and continues from the same console after the operator saves it. Existing installation binding is respected. EOF, cancellation and failure never report successful installation.
+- Wizard regression tests cover workspace inference, host selection, missing-key retry, preconfigured setup, cancellation, failures and existing binding. Native Explorer/Notepad interaction must still be verified on the target Windows desktop.
