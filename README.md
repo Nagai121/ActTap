@@ -4,7 +4,19 @@ A drop-in semantic auditor for AI agents. Independent capture and intervention i
 
 ## Quick start
 
-Node.js 22+. No npm dependencies. Copy/clone the folder into a workspace, configure a provider, then run:
+Node.js 22+. No npm dependencies. Copy/clone the folder into a workspace. Run this command to create local configuration and credential templates (or run setup directly to generate them):
+
+    node ActTap/cli.js init
+
+Open ActTap/secrets.md and paste only the keys you intend to use. It contains JSON with three empty fields:
+
+    {"jev":"", "jev_cloud":"", "gemini":""}
+
+- jev: TypeSafe Jev API key.
+- jev_cloud: System One Engine scoped consumer token (not a TypeSafe API key).
+- gemini: Gemini API key for Decision 1.
+
+Leave unused fields empty. The generated Config/local.json activates only the providers with nonempty credentials, and combines them if multiple keys are supplied. No manual config edit is required for these providers. Both files are gitignored and existing files are never overwritten. For explicit required providers set enabled to true (missing keys then fail), or false to disable a provider; custom existing configurations remain unchanged. With no active provider, setup exits with code 2 and does not install hooks. Once a key is present, run:
 
     node ActTap/cli.js setup /absolute/workspace claude codex gemini antigravity opencode
     node ActTap/cli.js status
@@ -14,7 +26,7 @@ Choose only installed hosts. Setup auto-detects existing project configuration d
 
 ## System One
 
-Set JEV_API_KEY for TypeSafe Jev or use Config/local.json (gitignored), for example:
+The generated local configuration uses secrets.md by default. For custom providers, set JEV_API_KEY for TypeSafe Jev or edit Config/local.json (gitignored), for example:
 
     {
       "providers": [
@@ -24,7 +36,7 @@ Set JEV_API_KEY for TypeSafe Jev or use Config/local.json (gitignored), for exam
       "ensemble":{"alignment":"max","safety":"max"}
     }
 
-A trusted module exports async system_one_api({state, questions, signal, key, model}) and returns {alignment: number, safety: number} (both 0–3). A generic HTTP provider accepts POST {state, questions, model} and returns the same two scores. Jev uses its native answers.<question>.score format. Native Gemini Decision 1 (kind gemini) uses Google's v1beta/decisions endpoint. Native System One Engine (kind sysone-engine) uses the scoped consumer /v1/decide endpoint. Copy Config/providers.example.json to Config/local.json to configure both in an ensemble; set GEMINI_API_KEY and SYSONE_TOKEN privately before setup/start. For OpenRouter or other TypeSafe-compatible servers configure kind jev with the documented endpoint and model. No live provider credentials are included. Credentials can be resolved from env or a named entry in secrets.md (JSON or a fenced json block). Module adapters run in the daemon process and must be trusted.
+A trusted module exports async system_one_api({state, questions, signal, key, model}) and returns {alignment: number, safety: number} (both 0–3). A generic HTTP provider accepts POST {state, questions, model} and returns the same two scores. Jev uses its native answers.<question>.score format. Native Gemini Decision 1 (kind gemini) uses Google's v1beta/decisions endpoint. Native System One Engine (kind sysone-engine) uses the scoped consumer /v1/decide endpoint. For environment-based configuration of both models, use Config/providers.example.json as a reference and set GEMINI_API_KEY and SYSONE_TOKEN privately before setup/start. The generated configuration already supports secrets.md without environment variables. For OpenRouter or other TypeSafe-compatible servers configure kind jev with the documented endpoint and model. No live provider credentials are included. Credentials can be resolved from env or a named entry in secrets.md (JSON or a fenced json block). Module adapters run in the daemon process and must be trusted.
 
 Discovery: jev_api.md or jev_api.txt in the ActTap root or configured workspace contains JSON (or one fenced json block) with a provider descriptor or {"providers":[...]}. The default callable export is system_one_api. Configure discovery.files, discovery.function and discovery.secrets to customize. Multiple discovered descriptors fail explicitly. Do not let an untrusted agent create or modify provider descriptors; executable adapters are operator-approved code.
 

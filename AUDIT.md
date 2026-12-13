@@ -21,3 +21,9 @@ Regression tests are in test/core.test.js. CI runs Node 22 on Linux and Windows.
 - Per-provider UTC usage reservations persist before attempts and reject requests beyond configured caps.
 - Subagent completion clears its own active-member state, and repeated task IDs are hashed rather than duplicating raw prompts in IDs.
 - Added actual temporary-workspace CLI setup, daemon, hook, permission, operator-token, MCP transport interception and usage tests. No live agent installations or external API secrets are used in CI.
+
+## Credential onboarding
+
+- init and setup create gitignored local templates with exclusive file creation; existing files are preserved.
+- Empty auto-provider credential fields do not block other configured models; explicit enabled:true retains strict credential validation. No hooks are installed on first setup without an active provider.
+- Added fresh-install, repeat-init, partial credential, multi-provider and strict missing-credential regression tests. No external API calls are required.
